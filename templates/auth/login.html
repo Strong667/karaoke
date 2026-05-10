@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5 col-lg-4">
+    <form class="card card-md" action="/api/v1/auth/login" method="post">
+      <div class="card-body">
+        <h1 class="h2 text-center mb-4">Вход</h1>
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input class="form-control" name="email" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Пароль</label>
+          <input class="form-control" name="password" type="password" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Войти</button>
+      </div>
+    </form>
+    <div class="text-center text-secondary mt-3">Нет аккаунта? <a href="/auth/register">Зарегистрируйтесь</a>.</div>
+  </div>
+</div>
+{% endblock %}

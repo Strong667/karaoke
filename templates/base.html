@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Karaoke Web Platform{% endblock %}</title>
+  <link rel="stylesheet" href="/static/vendor/tabler/css/tabler.min.css">
+  <link rel="stylesheet" href="/static/vendor/tabler/css/tabler-vendors.min.css">
+  <link rel="stylesheet" href="/static/css/main.css">
+  {% block head %}{% endblock %}
+</head>
+<body class="layout-fluid">
+  <div class="page">
+    <header class="navbar navbar-expand-md d-print-none app-navbar">
+      <div class="container-xl">
+        <a class="navbar-brand app-brand" href="/">
+          <span class="brand-mark">K</span>
+          <span>Karaoke</span>
+        </a>
+        <form class="app-search ms-md-4 my-2 my-md-0" action="/catalog" method="get" data-live-search>
+          <div class="input-icon">
+            <span class="input-icon-addon">⌕</span>
+            <input class="form-control" type="search" name="q" placeholder="Поиск трека или артиста" autocomplete="off">
+          </div>
+          <div class="search-results dropdown-menu show" hidden></div>
+        </form>
+        <nav class="navbar-nav ms-auto align-items-center gap-2 app-nav">
+          <a class="nav-link" href="/catalog">Каталог</a>
+          {% if user %}
+            <a class="nav-link" href="/profile">Профиль</a>
+            {% if user.role in ["manager", "moderator", "admin"] %}
+              <a class="nav-link" href="/admin">Админка</a>
+            {% endif %}
+            <form action="/api/v1/auth/logout" method="post">
+              <button class="btn btn-outline-danger" type="submit">Выйти</button>
+            </form>
+          {% else %}
+            <a class="nav-link" href="/auth/login">Вход</a>
+            <a class="btn btn-primary" href="/auth/register">Регистрация</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <main class="page-wrapper">
+      <div class="page-body">
+        <div class="container-xl">
+          {% block content %}{% endblock %}
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="/static/vendor/tabler/js/tabler.min.js"></script>
+  <script src="/static/js/search.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

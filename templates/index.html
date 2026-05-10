@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Karaoke{% endblock %}
+{% block content %}
+<section class="hero-panel mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <div class="badge bg-red-lt mb-3">Локальная karaoke-платформа</div>
+      <h1 class="display-5 fw-bold mb-3">Karaoke Web Platform</h1>
+      <p class="lead text-secondary mb-0">Минусовки, LRC-синхронизация, запись голоса и администрирование контента в одном локальном веб-приложении.</p>
+    </div>
+    <div class="col-lg-4 text-lg-end">
+      <a class="btn btn-primary btn-lg" href="/catalog">Открыть каталог</a>
+    </div>
+  </div>
+</section>
+
+<section class="mb-4">
+  <div class="page-header d-print-none">
+    <div class="row align-items-center">
+      <div class="col"><h2 class="page-title">Хиты дня</h2></div>
+      <div class="col-auto"><a class="btn btn-outline-secondary" href="/catalog?sort=popular">Все хиты</a></div>
+    </div>
+  </div>
+  <div class="row row-cards">
+    {% for track in hits %}{% include "_track_card.html" %}{% else %}
+      <div class="col-12"><div class="empty"><p class="empty-title">Пока нет опубликованных треков</p><p class="empty-subtitle text-secondary">Добавьте первый трек через админку.</p></div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mb-4">
+  <div class="page-header d-print-none">
+    <div class="row align-items-center">
+      <div class="col"><h2 class="page-title">Новинки</h2></div>
+    </div>
+  </div>
+  <div class="row row-cards">
+    {% for track in newest %}{% include "_track_card.html" %}{% else %}
+      <div class="col-12"><div class="alert alert-info">Новинки появятся после загрузки опубликованных треков.</div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="row row-cards">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Жанры</h3></div>
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+          {% for genre in genres %}
+            <a class="btn btn-outline-primary" href="/catalog?genre={{ genre.slug }}">{{ genre.name }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Популярные артисты</h3></div>
+      <div class="list-group list-group-flush">
+        {% for artist in artists %}
+          <div class="list-group-item d-flex align-items-center">
+            <span class="avatar avatar-sm me-3">{{ artist.name[:1] }}</span>
+            <div>{{ artist.name }}</div>
+            <span class="badge bg-secondary-lt ms-auto">{{ artist.tracks_count }}</span>
+          </div>
+        {% else %}
+          <div class="list-group-item text-secondary">Артисты появятся после загрузки треков.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

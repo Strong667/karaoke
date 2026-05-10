@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Админка{% endblock %}
+{% block content %}
+<div class="page-header d-print-none">
+  <div class="row align-items-center">
+    <div class="col">
+      <div class="page-pretitle">Управление платформой</div>
+      <h1 class="page-title">Админ-панель</h1>
+    </div>
+    <div class="col-auto"><a class="btn btn-primary" href="/admin/tracks/add">Добавить трек</a></div>
+  </div>
+</div>
+
+<div class="row row-cards mb-4">
+  <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary">Треков</div><div class="h1 mb-0">{{ stats.tracks }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary">Пользователей</div><div class="h1 mb-0">{{ stats.users }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary">Воспроизведений</div><div class="h1 mb-0">{{ stats.plays }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body"><div class="text-secondary">Записей</div><div class="h1 mb-0">{{ stats.recordings }}</div></div></div></div>
+</div>
+
+<div class="row row-cards">
+  <div class="col-md-3"><a class="card card-link" href="/admin/tracks"><div class="card-body"><h3>Треки</h3><p class="text-secondary mb-0">Контент и статусы</p></div></a></div>
+  <div class="col-md-3"><a class="card card-link" href="/admin/artists"><div class="card-body"><h3>Артисты</h3><p class="text-secondary mb-0">Исполнители</p></div></a></div>
+  <div class="col-md-3"><a class="card card-link" href="/admin/genres"><div class="card-body"><h3>Жанры</h3><p class="text-secondary mb-0">Категории</p></div></a></div>
+  {% if user.role == "admin" %}<div class="col-md-3"><a class="card card-link" href="/admin/users"><div class="card-body"><h3>Пользователи</h3><p class="text-secondary mb-0">Роли и доступ</p></div></a></div>{% endif %}
+</div>
+{% endblock %}

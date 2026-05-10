@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Добавить трек{% endblock %}
+{% block content %}
+<div class="page-header d-print-none">
+  <div class="row align-items-center">
+    <div class="col"><div class="page-pretitle">Контент</div><h1 class="page-title">Новый трек</h1></div>
+    <div class="col-auto"><a class="btn btn-outline-secondary" href="/admin/tracks">Назад</a></div>
+  </div>
+</div>
+<form class="card" action="/admin/tracks/add" method="post" enctype="multipart/form-data">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Название трека</label><input class="form-control" name="title" required></div>
+      <div class="col-md-6"><label class="form-label">Артист</label><input class="form-control" name="artist_name" list="artist-list" required></div>
+      <datalist id="artist-list">{% for artist in artists %}<option value="{{ artist.name }}">{% endfor %}</datalist>
+      <div class="col-md-4"><label class="form-label">Жанр</label><select class="form-select" name="genre_id" required>{% for genre in genres %}<option value="{{ genre.id }}">{{ genre.name }}</option>{% endfor %}</select></div>
+      <div class="col-md-2"><label class="form-label">Год</label><input class="form-control" name="year" type="number" min="1900" max="2026"></div>
+      <div class="col-md-2"><label class="form-label">Язык</label><select class="form-select" name="language"><option>ru</option><option>en</option><option>kz</option><option>other</option></select></div>
+      <div class="col-md-2"><label class="form-label">Сложность</label><select class="form-select" name="difficulty"><option>easy</option><option selected>medium</option><option>hard</option></select></div>
+      <div class="col-md-2"><label class="form-label">Статус</label><select class="form-select" name="status"><option>draft</option><option selected>published</option></select></div>
+      <div class="col-md-3"><label class="form-label">Тональность</label><input class="form-control" name="key_note" placeholder="Am"></div>
+      <div class="col-md-3"><label class="form-label">BPM</label><input class="form-control" name="bpm" type="number" min="20" max="260"></div>
+      <div class="col-md-6"><label class="form-label">Аудио оригинал</label><input class="form-control" name="audio_file" type="file" accept=".mp3,.wav,.ogg"></div>
+      <div class="col-md-6"><label class="form-label">Минусовка</label><input class="form-control" name="audio_minus" type="file" accept=".mp3,.wav,.ogg"></div>
+      <div class="col-md-6"><label class="form-label">Обложка</label><input class="form-control" name="cover" type="file" accept=".jpg,.jpeg,.png,.webp"></div>
+      <div class="col-md-6"><label class="form-label">LRC файл</label><input class="form-control" name="lrc_file" type="file" accept=".lrc,.txt"></div>
+      <div class="col-12"><label class="form-label">LRC текст</label><textarea class="form-control" name="lrc_text" rows="8" placeholder="[00:12.50]Первая строчка"></textarea></div>
+    </div>
+  </div>
+  <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Сохранить</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5 col-lg-4">
+    <form class="card card-md" action="/api/v1/auth/register" method="post">
+      <div class="card-body">
+        <h1 class="h2 text-center mb-4">Регистрация</h1>
+        <div class="mb-3">
+          <label class="form-label">Имя</label>
+          <input class="form-control" name="username" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input class="form-control" name="email" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Пароль</label>
+          <input class="form-control" name="password" type="password" minlength="6" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Создать аккаунт</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

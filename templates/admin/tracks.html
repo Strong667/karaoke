@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Треки{% endblock %}
+{% block content %}
+<div class="page-header d-print-none">
+  <div class="row align-items-center">
+    <div class="col"><h1 class="page-title">Управление треками</h1></div>
+    <div class="col-auto"><a class="btn btn-primary" href="/admin/tracks/add">Добавить трек</a></div>
+  </div>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table">
+      <thead><tr><th>ID</th><th>Название</th><th>Артист</th><th>Жанр</th><th>Статус</th><th>Просмотры</th></tr></thead>
+      <tbody>
+        {% for track in tracks %}
+          <tr>
+            <td class="text-secondary">{{ track.id }}</td>
+            <td class="fw-semibold">{{ track.title }}</td>
+            <td>{{ track.artist_name }}</td>
+            <td><span class="badge bg-azure-lt">{{ track.genre_name }}</span></td>
+            <td><span class="badge bg-primary-lt">{{ track.status }}</span></td>
+            <td>{{ track.views_count }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-secondary">Треков пока нет.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Каталог{% endblock %}
+{% block content %}
+<div class="page-header d-print-none">
+  <div class="row align-items-center g-2">
+    <div class="col">
+      <div class="page-pretitle">Karaoke library</div>
+      <h1 class="page-title">Каталог треков</h1>
+    </div>
+  </div>
+</div>
+
+<form class="card mb-4" method="get">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Жанр</label>
+        <select class="form-select" name="genre">
+          <option value="">Все жанры</option>
+          {% for genre in genres %}<option value="{{ genre.slug }}" {% if filters.genre == genre.slug %}selected{% endif %}>{{ genre.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Язык</label>
+        <select class="form-select" name="lang">
+          <option value="">Любой</option>
+          {% for code in ["ru", "en", "kz", "other"] %}<option value="{{ code }}" {% if filters.lang == code %}selected{% endif %}>{{ code }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Сложность</label>
+        <select class="form-select" name="difficulty">
+          <option value="">Любая</option>
+          {% for code in ["easy", "medium", "hard"] %}<option value="{{ code }}" {% if filters.difficulty == code %}selected{% endif %}>{{ code }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Сортировка</label>
+        <select class="form-select" name="sort">
+          <option value="popular" {% if filters.sort == "popular" %}selected{% endif %}>Популярность</option>
+          <option value="date" {% if filters.sort == "date" %}selected{% endif %}>Дата</option>
+          <option value="alpha" {% if filters.sort == "alpha" %}selected{% endif %}>Алфавит</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-primary w-100" type="submit">Применить</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="row row-cards">
+  {% for track in tracks %}{% include "_track_card.html" %}{% else %}
+    <div class="col-12"><div class="empty"><p class="empty-title">Ничего не найдено</p><p class="empty-subtitle text-secondary">Попробуйте изменить фильтры.</p></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

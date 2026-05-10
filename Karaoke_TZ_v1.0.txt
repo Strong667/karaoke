@@ -1,0 +1,704 @@
+🎤
+KARAOKE
+WEB PLATFORM
+Техническое Задание (ТЗ)
+Версия 1.0   •   2025   •   Локальная разработка   •   SQLite
+РАЗДЕЛ 1. ОБЩАЯ ИНФОРМАЦИЯ
+1. Общие сведения о проекте
+Параметр
+Значение
+Название проекта
+Karaoke Web Platform
+Тип проекта
+Локальный веб-сайт (localhost)
+Версия ТЗ
+1.0
+База данных
+SQLite (файловая, локальная)
+Архитектура
+Monolith / Full-Stack
+Язык разработки
+Python (Backend) + HTML/CSS/JS (Frontend)
+Фреймворк Backend
+FastAPI или Flask
+Фреймворк Frontend
+Vanilla JS + Bootstrap 5 или Jinja2 templates
+Хранение файлов
+Локальная папка /media на сервере
+Запуск
+python main.py → http://localhost:8000
+ОС разработки
+Windows / Linux / macOS
+1.1 Цели проекта
+Создать полнофункциональный локальный веб-сайт для Karaoke с возможностью:
+Хранения и воспроизведения аудио-треков (минусовки)
+Синхронного отображения текста песни (LRC-формат) во время воспроизведения
+Управления контентом через администраторский интерфейс
+Ролевой системы доступа: Гость / Пользователь / Менеджер / Администратор
+Записи голоса пользователя через микрофон браузера
+Работы полностью оффлайн без облачных зависимостей
+1.2 Принципы разработки
+📌 Ключевые принципы
+• Всё локально — никаких внешних платных API и сервисов
+• SQLite — единственная БД, файл karaoke.db в корне проекта
+• Файлы аудио хранятся в папке /media/audio/ на диске
+• Файлы текстов (LRC) хранятся в папке /media/lyrics/
+• Обложки хранятся в /media/covers/
+• Простой запуск одной командой: python main.py
+• Работает в любом браузере без установки плагинов
+РАЗДЕЛ 2. СТРУКТУРА БД И РОЛИ
+2. Роли пользователей
+Роль
+Код роли
+Описание
+Гость
+guest
+Незарегистрированный. Может смотреть каталог и слушать демо (30 сек)
+Пользователь
+user
+Зарегистрированный. Полный доступ к плееру, запись голоса, плейлисты
+Контент-менеджер
+manager
+Загружает треки, добавляет тексты (LRC), редактирует метаданные
+Модератор
+moderator
+Проверяет контент, блокирует пользователей, управляет жалобами
+Администратор
+admin
+Полный доступ. Управление ролями, настройки системы, аналитика
+2.1 Матрица доступа по функциям
+Функция
+Гость
+Юзер
+Менеджер
+Модератор
+Админ
+Просмотр каталога
+✅
+✅
+✅
+✅
+✅
+Поиск треков
+✅
+✅
+✅
+✅
+✅
+Полный плеер
+❌
+✅
+✅
+✅
+✅
+Запись голоса
+❌
+✅
+✅
+✅
+✅
+Плейлисты
+❌
+✅
+✅
+✅
+✅
+Избранное
+❌
+✅
+✅
+✅
+✅
+Загрузка трека
+❌
+❌
+✅
+✅
+✅
+Добавление LRC
+❌
+❌
+✅
+✅
+✅
+Управление жалобами
+❌
+❌
+❌
+✅
+✅
+Управление юзерами
+❌
+❌
+❌
+❌
+✅
+Настройки системы
+❌
+❌
+❌
+❌
+✅
+РАЗДЕЛ 3. БАЗА ДАННЫХ
+3. Схема базы данных SQLite
+Файл: karaoke.db — хранится в корне проекта. Все таблицы описаны ниже.
+3.1 Таблица users
+CREATE TABLE users (
+id          INTEGER PRIMARY KEY AUTOINCREMENT,
+username    TEXT NOT NULL UNIQUE,
+email       TEXT NOT NULL UNIQUE,
+password    TEXT NOT NULL,          -- bcrypt hash
+role        TEXT DEFAULT "user",    -- guest/user/manager/moderator/admin
+avatar      TEXT,                   -- путь к файлу /media/avatars/xxx.jpg
+is_active   INTEGER DEFAULT 1,      -- 0 = заблокирован
+created_at  TEXT DEFAULT (datetime("now")),
+last_login  TEXT
+);
+3.2 Таблица artists
+CREATE TABLE artists (
+id          INTEGER PRIMARY KEY AUTOINCREMENT,
+name        TEXT NOT NULL UNIQUE,
+photo       TEXT,                   -- /media/artists/xxx.jpg
+bio         TEXT,
+country     TEXT,
+created_at  TEXT DEFAULT (datetime("now"))
+);
+3.3 Таблица genres
+CREATE TABLE genres (
+id    INTEGER PRIMARY KEY AUTOINCREMENT,
+name  TEXT NOT NULL UNIQUE,         -- Pop, Rock, Jazz, Hip-Hop...
+slug  TEXT NOT NULL UNIQUE          -- pop, rock, jazz...
+);
+3.4 Таблица tracks (главная)
+CREATE TABLE tracks (
+id            INTEGER PRIMARY KEY AUTOINCREMENT,
+title         TEXT NOT NULL,
+artist_id     INTEGER REFERENCES artists(id),
+genre_id      INTEGER REFERENCES genres(id),
+year          INTEGER,
+language      TEXT DEFAULT "ru",    -- ru/en/kz/...
+duration      INTEGER,              -- в секундах
+audio_file    TEXT,                 -- /media/audio/track_001.mp3
+audio_minus   TEXT,                 -- /media/audio/track_001_minus.mp3
+lyrics_file   TEXT,                 -- /media/lyrics/track_001.lrc
+cover_image   TEXT,                 -- /media/covers/track_001.jpg
+bpm           INTEGER,              -- темп
+key_note      TEXT,                 -- тональность: C, Am, F#...
+difficulty    TEXT DEFAULT "medium",-- easy/medium/hard
+status        TEXT DEFAULT "draft", -- draft/pending/published/blocked
+views_count   INTEGER DEFAULT 0,
+play_count    INTEGER DEFAULT 0,
+added_by      INTEGER REFERENCES users(id),
+created_at    TEXT DEFAULT (datetime("now")),
+updated_at    TEXT
+);
+3.5 Таблица lyrics_lines (для быстрого поиска)
+CREATE TABLE lyrics_lines (
+id        INTEGER PRIMARY KEY AUTOINCREMENT,
+track_id  INTEGER REFERENCES tracks(id) ON DELETE CASCADE,
+time_ms   INTEGER NOT NULL,   -- время в миллисекундах: 12340
+line_text TEXT NOT NULL       -- текст строки
+);
+CREATE INDEX idx_lyrics_track ON lyrics_lines(track_id, time_ms);
+3.6 Таблица user_favorites
+CREATE TABLE user_favorites (
+id        INTEGER PRIMARY KEY AUTOINCREMENT,
+user_id   INTEGER REFERENCES users(id) ON DELETE CASCADE,
+track_id  INTEGER REFERENCES tracks(id) ON DELETE CASCADE,
+added_at  TEXT DEFAULT (datetime("now")),
+UNIQUE(user_id, track_id)
+);
+3.7 Таблица playlists
+CREATE TABLE playlists (
+id          INTEGER PRIMARY KEY AUTOINCREMENT,
+user_id     INTEGER REFERENCES users(id) ON DELETE CASCADE,
+name        TEXT NOT NULL,
+is_public   INTEGER DEFAULT 0,
+created_at  TEXT DEFAULT (datetime("now"))
+);
+CREATE TABLE playlist_tracks (
+playlist_id INTEGER REFERENCES playlists(id) ON DELETE CASCADE,
+track_id    INTEGER REFERENCES tracks(id) ON DELETE CASCADE,
+position    INTEGER NOT NULL,
+PRIMARY KEY (playlist_id, track_id)
+);
+3.8 Таблица recordings (записи голоса)
+CREATE TABLE recordings (
+id          INTEGER PRIMARY KEY AUTOINCREMENT,
+user_id     INTEGER REFERENCES users(id) ON DELETE CASCADE,
+track_id    INTEGER REFERENCES tracks(id),
+file_path   TEXT NOT NULL,   -- /media/recordings/user_1_track_5_20240101.webm
+duration    INTEGER,
+created_at  TEXT DEFAULT (datetime("now"))
+);
+3.9 Таблица activity_log
+CREATE TABLE activity_log (
+id        INTEGER PRIMARY KEY AUTOINCREMENT,
+user_id   INTEGER REFERENCES users(id),
+action    TEXT NOT NULL,   -- play/record/search/login/upload
+track_id  INTEGER,
+extra     TEXT,            -- JSON строка с доп. данными
+created_at TEXT DEFAULT (datetime("now"))
+);
+РАЗДЕЛ 4. СТРУКТУРА ПРОЕКТА И ФАЙЛОВ
+4. Структура папок проекта
+karaoke-app/
+├── main.py                  # Точка входа: python main.py
+├── karaoke.db               # SQLite база данных
+├── requirements.txt         # pip install -r requirements.txt
+├── config.py                # Настройки: SECRET_KEY, пути, лимиты
+│
+├── app/
+│   ├── __init__.py
+│   ├── database.py          # Подключение SQLite, CRUD-функции
+│   ├── auth.py              # Регистрация, логин, сессии
+│   ├── models.py            # Pydantic-схемы / dataclasses
+│   ├── routes/
+│   │   ├── main.py          # Главная, каталог, поиск
+│   │   ├── player.py        # Страница плеера
+│   │   ├── profile.py       # Профиль, избранное, плейлисты
+│   │   ├── admin.py         # Панель администратора
+│   │   └── api.py           # JSON API для JS (плеер, поиск)
+│
+├── media/
+│   ├── audio/               # MP3 треки и минусовки
+│   ├── lyrics/              # LRC файлы с таймингами
+│   ├── covers/              # Обложки 300x300 jpg
+│   ├── avatars/             # Аватары пользователей
+│   ├── artists/             # Фото артистов
+│   └── recordings/          # Записи голосов пользователей
+│
+├── static/
+│   ├── css/
+│   │   ├── main.css         # Основные стили
+│   │   └── player.css       # Стили плеера
+│   ├── js/
+│   │   ├── player.js        # Логика плеера + LRC синхронизация
+│   │   ├── recorder.js      # Запись через MediaRecorder API
+│   │   └── search.js        # Живой поиск (AJAX)
+│   └── img/                 # Системные изображения
+│
+└── templates/               # Jinja2 HTML шаблоны
+├── base.html             # Основной layout с меню
+├── index.html            # Главная страница
+├── catalog.html          # Каталог треков
+├── player.html           # Страница плеера
+├── profile.html          # Профиль пользователя
+├── auth/
+│   ├── login.html
+│   └── register.html
+└── admin/
+├── dashboard.html
+├── tracks.html       # Управление треками
+└── users.html        # Управление пользователями
+РАЗДЕЛ 5. СТРАНИЦЫ И ФУНКЦИОНАЛ
+5. Описание страниц
+5.1 Главная страница  /
+Что отображается на главной
+• Шапка с логотипом, строкой поиска, кнопками входа/регистрации
+• Блок "Хиты дня" — 6 треков с наибольшим числом воспроизведений за сегодня
+• Блок "Новинки" — 6 последних добавленных опубликованных треков
+• Блок "По жанрам" — карточки жанров (Pop, Rock, Jazz, Hip-Hop, R&B, Classical...)
+• Блок "Популярные артисты" — топ-8 по количеству треков
+• Поиск: живой поиск по названию трека и имени артиста (AJAX, без перезагрузки)
+5.2 Каталог треков  /catalog
+Функционал каталога
+• Список треков в виде карточек (обложка, название, артист, жанр, длительность)
+• Фильтры: жанр, язык, год, сложность (easy/medium/hard)
+• Сортировка: по популярности / по дате / по алфавиту
+• Пагинация: 20 треков на страницу
+• Кнопка "Петь" ведёт на страницу плеера /player/{id}
+• Кнопка "Добавить в избранное" (только для авторизованных)
+5.3 Страница плеера  /player/{track_id}
+Это ключевая страница сайта. Полное описание функционала:
+🎤 Элементы плеера
+• Обложка трека + название + артист + жанр + год
+• Аудиоплеер HTML5 с прогресс-баром (воспроизводит audio_minus файл)
+• Блок текста: 3 строки видны одновременно, активная строка подсвечена цветом
+• Строки LRC синхронизированы с позицией аудио через JavaScript
+• Управление: ▶️ Старт / ⏸ Пауза / ⏮ Начало / 🔀 Перемешать
+• Регулятор громкости 0-100%
+• Смена тональности ±6 полутонов (через Web Audio API AudioContext)
+• Регулятор скорости воспроизведения 0.5x — 1.5x (playbackRate)
+• Кнопка 🎤 "Начать запись" — включает микрофон и MediaRecorder
+• После записи: воспроизвести запись / скачать / удалить
+• Счётчик просмотров увеличивается при открытии страницы
+5.4 Страница профиля  /profile
+Разделы профиля
+• Аватар + имя + email + дата регистрации
+• Вкладка "Мои записи" — список записанных исполнений с плеером
+• Вкладка "Избранное" — список треков добавленных в избранное
+• Вкладка "Плейлисты" — создание, редактирование, удаление плейлистов
+• Вкладка "История" — последние 50 прослушанных треков
+• Форма изменения пароля и аватара
+5.5 Панель администратора  /admin
+Разделы админ-панели
+• /admin/ — Дашборд: статистика (треков, юзеров, воспроизведений за 7 дней)
+• /admin/tracks — Список всех треков. Статусы: draft/pending/published/blocked
+• /admin/tracks/add — Форма загрузки нового трека (аудио + обложка + LRC)
+• /admin/tracks/{id}/edit — Редактирование метаданных трека
+• /admin/users — Список пользователей, смена роли, блокировка
+• /admin/artists — Управление артистами (добавить, редактировать)
+• /admin/genres — Управление жанрами
+РАЗДЕЛ 6. LRC ФОРМАТ И ЛОГИКА ПЛЕЕРА
+6. Формат LRC и синхронизация текста
+6.1 Что такое LRC
+LRC — это текстовый файл (.lrc) где каждая строка текста привязана к временной метке. Именно благодаря этому слова подсвечиваются в нужный момент.
+6.2 Структура LRC файла
+[ti:Название песни]
+[ar:Исполнитель]
+[al:Альбом]
+[by:Составитель LRC]
+[offset:0]
+[00:12.50]Первая строчка текста
+[00:15.80]Вторая строчка текста
+[00:19.20]Третья строчка...
+[00:23.40]Продолжение...
+-- Формат времени: [минуты:секунды.сотые]
+-- [01:23.45] = 1 минута 23 секунды 45 сотых = 83450 мс
+6.3 Алгоритм синхронизации на JavaScript
+// player.js — упрощённая логика
+const lrcLines = parseLRC(lrcText); // [{time: 12500, text: "..."}, ...]
+audio.addEventListener("timeupdate", () => {
+const currentMs = audio.currentTime * 1000;
+// Найти текущую активную строку
+let activeIndex = 0;
+for (let i = 0; i < lrcLines.length; i++) {
+if (lrcLines[i].time <= currentMs) activeIndex = i;
+else break;
+}
+// Обновить подсветку
+document.querySelectorAll(".lrc-line").forEach((el, i) => {
+el.classList.toggle("active", i === activeIndex);
+});
+// Прокрутить к активной строке
+document.querySelector(".lrc-line.active")?.scrollIntoView({
+behavior: "smooth", block: "center"
+});
+});
+6.4 Смена тональности через Web Audio API
+// Изменение тональности без изменения темпа
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+const ctx = new AudioContext();
+const source = ctx.createMediaElementSource(audioElement);
+// Для смены тональности используем библиотеку soundtouch.js (бесплатная)
+// или просто меняем playbackRate для темпа:
+audioElement.playbackRate = 1.2; // 120% скорость
+// Простой pitch shift через playbackRate (изменяет и тон и темп):
+function setPitchSemitones(semitones) {
+audioElement.playbackRate = Math.pow(2, semitones / 12);
+}
+// setPitchSemitones(+2) = повысить на 2 полутона
+// setPitchSemitones(-3) = понизить на 3 полутона
+РАЗДЕЛ 7. API ЭНДПОИНТЫ
+7. REST API (JSON)
+Backend предоставляет JSON API для JavaScript. Все эндпоинты начинаются с /api/v1/
+7.1 Треки
+Метод + URL
+Доступ
+Описание
+GET /api/v1/tracks
+Все
+Список треков. Параметры: genre, lang, year, sort, page
+GET /api/v1/tracks/{id}
+Все
+Детали одного трека
+GET /api/v1/tracks/{id}/lyrics
+Авторизован
+LRC текст трека (JSON массив строк)
+POST /api/v1/tracks
+Manager+
+Создать новый трек (multipart form с файлами)
+PUT /api/v1/tracks/{id}
+Manager+
+Обновить метаданные трека
+DELETE /api/v1/tracks/{id}
+Admin
+Удалить трек и файлы
+POST /api/v1/tracks/{id}/play
+Авторизован
+Увеличить счётчик воспроизведений
+7.2 Пользователи и авторизация
+Метод + URL
+Доступ
+Описание
+POST /api/v1/auth/register
+Все
+Регистрация. Body: {username, email, password}
+POST /api/v1/auth/login
+Все
+Логин. Возвращает session cookie
+POST /api/v1/auth/logout
+Авторизован
+Выход из системы
+GET /api/v1/profile
+Авторизован
+Данные текущего пользователя
+PUT /api/v1/profile
+Авторизован
+Обновить профиль (аватар, пароль)
+GET /api/v1/favorites
+Авторизован
+Список избранных треков
+POST /api/v1/favorites/{track_id}
+Авторизован
+Добавить в избранное
+DELETE /api/v1/favorites/{track_id}
+Авторизован
+Убрать из избранного
+7.3 Записи голоса
+Метод + URL
+Доступ
+Описание
+GET /api/v1/recordings
+Авторизован
+Мои записи
+POST /api/v1/recordings
+Авторизован
+Загрузить запись (multipart, .webm файл)
+DELETE /api/v1/recordings/{id}
+Авторизован
+Удалить запись
+GET /api/v1/recordings/{id}/file
+Авторизован
+Скачать/воспроизвести запись
+РАЗДЕЛ 8. FRONTEND И UX
+8. Дизайн и пользовательский интерфейс
+8.1 Цветовая схема
+Элемент
+Цвет / Значение
+Фон страницы
+#1A1A2E — тёмно-синий
+Акцентный цвет
+#E94560 — красно-розовый (кнопки, активные элементы)
+Вторичный акцент
+#0F3460 — тёмно-синий (карточки, хэдер)
+Текст основной
+#F5F5F5 — почти белый
+Текст второстепенный
+#AAAAAA — серый
+Активная строка LRC
+#E94560 — подсвечена цветом акцента
+Следующая строка LRC
+#FFFFFF — белый, чуть крупнее
+Неактивные строки LRC
+#666666 — серый
+8.2 Мобильная адаптация
+Требования к адаптивности
+• Bootstrap 5 grid — адаптивная сетка из коробки
+• Плеер на мобиле: вертикальный layout, крупные кнопки (min 44px)
+• Текст LRC на мобиле: размер шрифта 18px для активной строки
+• Навигация на мобиле: бургер-меню (Bootstrap navbar-toggler)
+• Изображения: lazy loading через loading="lazy"
+• Точки останова: xs(< 576), sm(≥576), md(≥768), lg(≥992), xl(≥1200)
+8.3 Логика плеера — полный flow
+Пользователь → /catalog → нажал "Петь" на треке #42
+↓
+Браузер → GET /player/42
+↓
+Server → рендерит player.html
++ title, artist, cover, duration
++ <audio src="/media/audio/track_042_minus.mp3">
+↓
+JS → fetch("/api/v1/tracks/42/lyrics")
+→ получает массив [{time_ms: 12500, line: "..."}, ...]
+↓
+Пользователь нажал ▶️
+→ audio.play()
+→ setInterval проверяет audio.currentTime каждые 50ms
+→ подсвечивает нужную строку LRC
+→ scrollIntoView("smooth")
+↓
+Нажал 🎤 Запись
+→ navigator.mediaDevices.getUserMedia({audio: true})
+→ MediaRecorder начинает запись в .webm
+→ аудио продолжает играть параллельно
+↓
+Нажал ⏹ Стоп записи
+→ Blob с записью готов
+→ POST /api/v1/recordings (multipart)
+→ Файл сохранён на диске
+→ Появились кнопки: ▶️ Слушать / ⬇️ Скачать / 🗑 Удалить
+РАЗДЕЛ 9. ЗАГРУЗКА КОНТЕНТА
+9. Как менеджер добавляет трек
+9.1 Форма загрузки  /admin/tracks/add
+Поле формы
+Тип и описание
+Название трека
+Text input — обязательное
+Артист
+Select или создать нового
+Жанр
+Select из таблицы genres
+Год
+Number 1900-2025
+Язык
+Select: ru/en/kz/other
+Сложность
+Radio: easy / medium / hard
+Тональность
+Text: C, Am, F#m...
+BPM
+Number (необязательно)
+Аудио оригинал
+File input (.mp3, .wav, .ogg) — необязательно
+Аудио минусовка
+File input (.mp3, .wav) — обязательно
+LRC текст
+File input (.lrc) ИЛИ текстовое поле для ввода
+Обложка
+File input (.jpg, .png) — необязательно
+Статус
+Select: draft / published
+9.2 Серверная обработка загрузки
+# routes/admin.py (FastAPI)
+@router.post("/api/v1/tracks")
+async def upload_track(form_data: TrackUploadForm, files: UploadedFiles):
+# 1. Валидация файлов
+allowed_audio = [".mp3", ".wav", ".ogg"]
+if audio_minus.suffix not in allowed_audio: raise HTTPException(400)
+if audio_minus.size > 100 * 1024 * 1024: raise HTTPException(400, "Макс 100MB")
+# 2. Генерируем уникальное имя файла
+slug = f"track_{next_id:05d}"
+# 3. Сохраняем файлы на диск
+save_file(audio_minus, f"media/audio/{slug}_minus.mp3")
+if lrc_file: save_file(lrc_file, f"media/lyrics/{slug}.lrc")
+if cover:    save_file(cover,    f"media/covers/{slug}.jpg")
+# 4. Парсим LRC и сохраняем в lyrics_lines для быстрого поиска
+if lrc_file:
+lines = parse_lrc(f"media/lyrics/{slug}.lrc")
+for line in lines:
+db.execute("INSERT INTO lyrics_lines VALUES (?,?,?)",
+(track_id, line.time_ms, line.text))
+# 5. Создаём запись в tracks
+db.execute("INSERT INTO tracks (...) VALUES (...)", form_values)
+db.commit()
+return {"status": "ok", "track_id": track_id}
+9.3 Формат LRC — инструкция для менеджера
+📋 Как создать LRC файл
+• Используйте бесплатный редактор: LRC Editor (lrceditor.com работает оффлайн-копией)
+• Или создайте вручную в любом текстовом редакторе (Notepad++, VS Code)
+• Включите аудио-файл, паузируйте и вручную записывайте тайминги
+• Формат: [MM:SS.xx]Текст строки
+• Пример: [00:12.50]Первая строчка текста песни
+• Сохраните файл в кодировке UTF-8 с расширением .lrc
+• Проверьте через предпросмотр в форме загрузки перед публикацией
+РАЗДЕЛ 10. ТЕХНОЛОГИИ И ЗАВИСИМОСТИ
+10. Технологический стек
+10.1 Backend (Python)
+Библиотека
+Назначение
+fastapi
+Веб-фреймворк для API и страниц (или flask — проще)
+uvicorn
+ASGI-сервер для FastAPI
+jinja2
+Шаблонизатор HTML (встроен во Flask, нужен отдельно для FastAPI)
+python-multipart
+Загрузка файлов через форму
+bcrypt
+Хэширование паролей
+itsdangerous
+Подписание сессий (встроен во Flask)
+aiofiles
+Асинхронное чтение/запись файлов (для FastAPI)
+sqlite3
+Встроен в Python — не нужно устанавливать!
+mutagen
+Чтение метаданных MP3 (длительность, BPM)
+Pillow
+Изменение размера обложек (resize 300x300)
+10.2 Frontend (без npm, только CDN)
+Библиотека
+Откуда
+Bootstrap 5.3
+CDN: cdn.jsdelivr.net/npm/bootstrap@5.3
+Bootstrap Icons
+CDN: cdn.jsdelivr.net/npm/bootstrap-icons
+Vanilla JavaScript
+Встроен в браузер — ничего не нужно!
+Web Audio API
+Встроен в браузер — для тональности
+MediaRecorder API
+Встроен в браузер — для записи голоса
+HTML5 Audio
+Встроен в браузер — основной плеер
+Fetch API
+Встроен в браузер — для AJAX запросов
+10.3 requirements.txt
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+jinja2==3.1.2
+python-multipart==0.0.6
+bcrypt==4.0.1
+itsdangerous==2.1.2
+aiofiles==23.2.1
+mutagen==1.47.0
+Pillow==10.1.0
+# Запуск:
+# pip install -r requirements.txt
+# python main.py
+10.4 Команды для запуска
+# Установка зависимостей (один раз)
+pip install -r requirements.txt
+# Первый запуск (создаёт karaoke.db и папки media/)
+python main.py --init
+# Обычный запуск
+python main.py
+# Сайт будет доступен:
+# http://localhost:8000
+# http://127.0.0.1:8000
+# Создать первого администратора:
+python main.py --create-admin
+РАЗДЕЛ 11. ЭТАПЫ РАЗРАБОТКИ
+11. Дорожная карта разработки
+Этап
+Срок
+Что делаем
+Результат
+MVP
+1-2 нед
+Инициализация проекта, SQLite схема, базовые роуты, каталог треков, простой плеер HTML5
+Можно добавить трек и воспроизвести его
+v0.2
+3-4 нед
+LRC парсер, синхронизация текста, страница плеера с подсветкой строк, смена тональности
+Работающее Karaoke — поёшь с текстом
+v0.3
+5-6 нед
+Регистрация/логин, сессии, роли, избранное, история прослушивания
+Ролевая система, личный кабинет
+v0.4
+7-8 нед
+Запись голоса через MediaRecorder, сохранение webm, воспроизведение записей
+Пользователь может записывать себя
+v0.5
+9-10 нед
+Панель администратора, форма загрузки треков, управление пользователями
+Полное управление контентом
+v1.0
+11-12 нед
+Плейлисты, поиск с фильтрами, мобильная адаптация, оптимизация, тестирование
+Финальный продукт готов к использованию
+12. Нефункциональные требования
+12.1 Производительность
+Время загрузки страницы < 2 секунды на localhost
+Задержка синхронизации LRC < 100ms
+Максимальный размер аудиофайла: 100 MB
+Максимальный размер обложки: 5 MB (автоматически сжимается до 300x300)
+SQLite выдерживает до 10,000 треков без потери скорости
+12.2 Безопасность
+Пароли хранятся только в виде bcrypt-хэша (никогда plaintext)
+Сессии подписаны SECRET_KEY из config.py
+Загружаемые файлы проверяются по расширению и MIME-типу
+Имена файлов генерируются автоматически (не берутся от пользователя)
+CSRF-защита на всех POST-формах
+SQL-инъекции исключены — только параметризованные запросы
+12.3 Поддерживаемые браузеры
+Chrome 80+ / Chromium
+Firefox 75+
+Safari 14+ (с ограничениями на autoplay)
+Edge 80+
+Мобильные: Chrome Android, Safari iOS
+— Конец технического задания —
+Karaoke Web Platform  •  Версия 1.0  •  2025

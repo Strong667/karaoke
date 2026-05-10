@@ -1,0 +1,61 @@
+.player-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 3rem) repeat(3, minmax(10rem, 1fr));
+  gap: 1rem;
+  align-items: center;
+}
+
+.lyrics-panel {
+  height: 22rem;
+  overflow: hidden;
+  display: grid;
+  align-content: center;
+  padding: 2rem;
+  background:
+    linear-gradient(180deg, rgba(233, 69, 96, .06), transparent 45%),
+    #080d1b;
+}
+
+.lrc-line {
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #687086;
+  font-size: 1.15rem;
+  text-align: center;
+  transition: color 120ms ease, font-size 120ms ease, opacity 120ms ease;
+}
+
+.lrc-line.next {
+  color: #f8fafc;
+  font-size: 1.3rem;
+}
+
+.lrc-line.active {
+  color: #ff6b83;
+  font-size: 1.75rem;
+  font-weight: 800;
+  text-shadow: 0 0 30px rgba(233, 69, 96, .38);
+}
+
+@media (max-width: 991.98px) {
+  .player-controls {
+    grid-template-columns: repeat(3, 3rem);
+  }
+
+  .player-controls .form-label {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .lyrics-panel {
+    height: 18rem;
+    padding: 1rem;
+  }
+
+  .lrc-line.active {
+    font-size: 1.35rem;
+  }
+}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<div class="page-header d-print-none">
+  <div class="row align-items-center">
+    <div class="col">
+      <div class="page-pretitle">Личный кабинет</div>
+      <h1 class="page-title">{{ user.username }}</h1>
+    </div>
+  </div>
+</div>
+
+<div class="row row-cards">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body text-center">
+        <span class="avatar avatar-xl mb-3" style="background-image: url('{{ user.avatar or '/static/img/avatar-placeholder.svg' }}')"></span>
+        <h2 class="mb-1">{{ user.username }}</h2>
+        <div class="text-secondary">{{ user.email }}</div>
+        <div class="mt-3"><span class="badge bg-primary-lt">{{ user.role }}</span></div>
+      </div>
+    </div>
+    <div class="card mt-3">
+      <div class="card-header"><h3 class="card-title">Настройки</h3></div>
+      <div class="card-body">
+        <form action="/profile/avatar" method="post" enctype="multipart/form-data" class="mb-3">
+          <label class="form-label">Аватар</label>
+          <input class="form-control" name="avatar" type="file" accept=".jpg,.jpeg,.png,.webp">
+          <button class="btn btn-outline-primary mt-2" type="submit">Обновить</button>
+        </form>
+        <form action="/profile/password" method="post">
+          <label class="form-label">Новый пароль</label>
+          <input class="form-control" name="password" type="password" minlength="6" required>
+          <button class="btn btn-outline-primary mt-2" type="submit">Сменить пароль</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="row row-cards">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Мои записи</h3></div>
+          <div class="list-group list-group-flush">
+            {% for rec in recordings %}
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between gap-3 flex-wrap">
+                  <div>{{ rec.title or 'Трек' }} <span class="text-secondary">· {{ rec.created_at }}</span></div>
+                  <audio controls src="{{ rec.file_path }}"></audio>
+                </div>
+              </div>
+            {% else %}<div class="list-group-item text-secondary">Записей пока нет.</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header"><h3 class="card-title">Избранное</h3></div>
+          <div class="list-group list-group-flush">
+            {% for track in favorites %}<a class="list-group-item" href="/player/{{ track.id }}">{{ track.title }} <span class="text-secondary">· {{ track.artist_name }}</span></a>{% else %}<div class="list-group-item text-secondary">Список пуст.</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header"><h3 class="card-title">Плейлисты</h3></div>
+          <div class="card-body">
+            <form action="/profile/playlists" method="post" class="input-group mb-3">
+              <input class="form-control" name="name" placeholder="Новый плейлист" required>
+              <button class="btn btn-primary" type="submit">Создать</button>
+            </form>
+            {% for playlist in playlists %}<span class="badge bg-secondary-lt me-1 mb-1">{{ playlist.name }}</span>{% else %}<div class="text-secondary">Плейлисты будут здесь.</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">История</h3></div>
+          <div class="list-group list-group-flush">
+            {% for item in history %}<div class="list-group-item">{{ item.title }} <span class="text-secondary">· {{ item.created_at }}</span></div>{% else %}<div class="list-group-item text-secondary">История пуста.</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

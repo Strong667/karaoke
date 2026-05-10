@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Артисты{% endblock %}
+{% block content %}
+<div class="page-header d-print-none">
+  <div class="row align-items-center"><div class="col"><h1 class="page-title">Артисты</h1></div><div class="col-auto"><a href="/admin" class="btn btn-outline-secondary">Назад</a></div></div>
+</div>
+<div class="row row-cards">
+  <div class="col-lg-4">
+    <form class="card" action="/admin/artists" method="post">
+      <div class="card-header"><h3 class="card-title">Добавить артиста</h3></div>
+      <div class="card-body">
+        <label class="form-label">Имя</label><input class="form-control mb-3" name="name" required>
+        <label class="form-label">Страна</label><input class="form-control mb-3" name="country">
+        <label class="form-label">Био</label><textarea class="form-control" name="bio" rows="4"></textarea>
+      </div>
+      <div class="card-footer text-end"><button class="btn btn-primary" type="submit">Добавить</button></div>
+    </form>
+  </div>
+  <div class="col-lg-8">
+    <div class="card"><div class="table-responsive"><table class="table table-vcenter card-table"><thead><tr><th>ID</th><th>Имя</th><th>Страна</th></tr></thead><tbody>
+      {% for artist in artists %}<tr><td class="text-secondary">{{ artist.id }}</td><td>{{ artist.name }}</td><td>{{ artist.country or '' }}</td></tr>{% endfor %}
+    </tbody></table></div></div>
+  </div>
+</div>
+{% endblock %}

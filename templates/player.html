@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ track.title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/player.css">{% endblock %}
+{% block content %}
+<section class="player-shell" data-track-id="{{ track.id }}" data-user="{{ '1' if user else '0' }}">
+  <div class="row row-cards">
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="img-responsive img-responsive-1x1 card-img-top track-cover-lg" style="background-image: url('{{ track.cover_image or '/static/img/cover-placeholder.svg' }}')"></div>
+        <div class="card-body">
+          <div class="badge bg-primary-lt mb-3">{{ track.genre_name or 'Karaoke' }}</div>
+          <h1 class="h2 mb-2">{{ track.title }}</h1>
+          <div class="text-secondary mb-3">{{ track.artist_name or 'Без артиста' }}</div>
+          <div class="datagrid">
+            <div class="datagrid-item"><div class="datagrid-title">Год</div><div class="datagrid-content">{{ track.year or '—' }}</div></div>
+            <div class="datagrid-item"><div class="datagrid-title">Язык</div><div class="datagrid-content">{{ track.language or 'ru' }}</div></div>
+            <div class="datagrid-item"><div class="datagrid-title">BPM</div><div class="datagrid-content">{{ track.bpm or '—' }}</div></div>
+            <div class="datagrid-item"><div class="datagrid-title">Тон</div><div class="datagrid-content">{{ track.key_note or '—' }}</div></div>
+          </div>
+          {% if not user %}
+            <div class="alert alert-warning mt-3 mb-0">Гость может слушать демо 30 секунд. Для полного плеера войдите в аккаунт.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card mb-3">
+        <div class="card-header"><h3 class="card-title">Плеер</h3></div>
+        <div class="card-body">
+          <audio id="karaoke-audio" preload="metadata" src="{{ track.audio_minus or track.audio_file or '' }}"></audio>
+          <div class="player-controls">
+            <button class="btn btn-primary btn-icon" id="play-pause" type="button">▶</button>
+            <button class="btn btn-outline-secondary btn-icon" id="restart" type="button">⏮</button>
+            <button class="btn btn-outline-secondary btn-icon" id="shuffle" type="button">↝</button>
+            <label class="form-label mb-0">Громкость <input class="form-range" id="volume" type="range" min="0" max="100" value="80"></label>
+            <label class="form-label mb-0">Скорость <input class="form-range" id="speed" type="range" min="0.5" max="1.5" step="0.05" value="1"></label>
+            <label class="form-label mb-0">Тональность <input class="form-range" id="pitch" type="range" min="-6" max="6" step="1" value="0"></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header"><h3 class="card-title">Синхронный текст</h3></div>
+        <div class="lyrics-panel" id="lyrics-panel">
+          <p class="text-secondary m-0">Загрузка текста...</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Запись голоса</h3></div>
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+          <button class="btn btn-danger" id="record-toggle" type="button" {% if not user %}disabled{% endif %}>Начать запись</button>
+          <div id="record-result" class="d-flex flex-wrap align-items-center gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/player.js"></script>
+<script src="/static/js/recorder.js"></script>
+{% endblock %}
